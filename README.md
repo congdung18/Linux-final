@@ -21,7 +21,7 @@ Chi tiết kế hoạch xem tại: [PHAN_CONG_CONG_VIEC.md](./PHAN_CONG_CONG_VIE
 | **TV 2** | **Cơ sở dữ liệu & Sao lưu / Khôi phục** | Cài đặt MariaDB 127.0.0.1, tạo database `appdb` & user đặc quyền tối thiểu, viết script `backup.sh` (retention + rsync VM2) và `restore.sh`. |
 | **TV 3** | **Ứng dụng Backend & Quản trị Systemd** | Phát triển ứng dụng Python Flask (GET/POST), quản lý daemon qua `systemd` (`Restart=on-failure`), tách bí mật ra `EnvironmentFile` (`chmod 600`). |
 | **TV 4** | **Reverse Proxy, TLS & An ninh Web** | Cấu hình Nginx 2 Virtual Hosts, sinh chứng chỉ TLS tự ký `openssl`, chuyển hướng HTTP $\rightarrow$ HTTPS 301, cấu hình `fail2ban` và `auditd`, quét `lynis`. |
-| **TV 5** | **Bộ công cụ CLI Vận hành & Giám sát** | Thiết kế `menu.sh`, `deploy.sh` (rollback tự động), `health_check.sh` (gửi cảnh báo Telegram/Email), `log_rotate.sh`, kiểm chuẩn `shellcheck`. |
+| **TV 5** | **Bộ công cụ CLI Vận hành & Giám sát** | Thiết kế `ops_menu.sh`, `deploy.sh` (rollback tự động), `health_check.sh` (gửi cảnh báo Telegram/Email), `log_rotate.sh`, kiểm chuẩn `shellcheck`. Hướng dẫn: [demo & vấn đáp TV5](./docs/tv5/TV5_Van_Hanh_Demo_Van_Dap.md). |
 
 ---
 

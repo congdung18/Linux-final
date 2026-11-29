@@ -1,0 +1,26 @@
+[Unit]
+Description=Linux Final operations health check and alerting
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/linux-final/scripts/health_check.sh -q
+User=root
+Group=root
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LogsDirectory=linux-final-ops
+LogsDirectoryMode=0750
+StateDirectory=linux-final-ops
+StateDirectoryMode=0750
+ReadWritePaths=/var/log/linux-final-ops /var/lib/linux-final-ops
+StandardOutput=journal
+StandardError=journal
+

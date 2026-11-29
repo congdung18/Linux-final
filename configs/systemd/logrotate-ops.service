@@ -1,0 +1,22 @@
+[Unit]
+Description=Rotate and compress Linux Final operations log
+
+[Service]
+Type=oneshot
+ExecStart=/opt/linux-final/scripts/log_rotate.sh
+User=root
+Group=root
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LogsDirectory=linux-final-ops
+LogsDirectoryMode=0750
+ReadWritePaths=/var/log/linux-final-ops /run/lock
+StandardOutput=journal
+StandardError=journal
+
