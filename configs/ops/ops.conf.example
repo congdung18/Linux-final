@@ -1,0 +1,71 @@
+# ops.conf.example - Cấu hình trung tâm cho toàn bộ công cụ vận hành alertmanager.
+# Cài đặt:
+#   sudo install -d -m 750 /etc/linux-final-ops
+#   sudo install -m 640 -o root -g root \
+#     configs/ops/ops.conf.example /etc/linux-final-ops/ops.conf
+
+# Ngưỡng cảnh báo theo phần trăm.
+CPU_THRESHOLD=80
+MEM_THRESHOLD=85
+DISK_THRESHOLD=80
+
+# Mỗi mục cách nhau bằng khoảng trắng. Dấu "|" biểu thị tên dịch vụ thay thế;
+# công cụ chọn dịch vụ đầu tiên tồn tại trên máy.
+MONITORED_SERVICES="nginx|apache2 myapp.service mariadb|mysql fail2ban auditd ssh|sshd"
+
+# Cổng trần: chỉ cần có tiến trình lắng nghe. address:port: phải đúng địa chỉ.
+# CSDL bắt buộc là loopback; health_check còn chủ động từ chối 0.0.0.0/[::]:3306.
+REQUIRED_PORTS="80 443 127.0.0.1:3306 127.0.0.1:5000 2222"
+DB_PORT=3306
+
+# URL phải trả HTTP 2xx/3xx. HEALTH_URL_BACKEND nên là API thực sự truy vấn CSDL.
+HEALTH_URLS="http://127.0.0.1/ https://127.0.0.1/"
+HEALTH_URL_BACKEND="http://127.0.0.1:5000/api/items"
+CURL_TIMEOUT=8
+
+# Phân vùng sao lưu từ /etc/fstab và mức trống tối thiểu trước khi gọi backup.sh.
+BACKUP_MOUNT="/mnt/data_backup"
+MIN_BACKUP_FREE_MB=512
+BACKUP_SCRIPT="/opt/scripts/backup.sh"
+RESTORE_SCRIPT="/opt/scripts/restore.sh"
+
+# Kiểu reverse proxy: auto, nginx hoặc apache2.
+WEB_SERVER="auto"
+WEB_ROOT="/var/www/linux-final"
+APP_DEPLOY_DIR="/opt/myapp"
+APP_SERVICE="myapp.service"
+APP_PORT=5000
+DEPLOY_OWNER="ubuntu"
+DEPLOY_GROUP="www-data"
+
+# Bố cục bên trong thư mục truyền cho deploy.sh -s.
+WEB_SOURCE_SUBDIR="web"
+APP_SOURCE_SUBDIR="configs/backend"
+NGINX_CONFIG_SOURCE_SUBDIR="configs/nginx"
+APACHE_CONFIG_SOURCE_SUBDIR="configs/apache2"
+NGINX_CONFIG_DIR="/etc/nginx/sites-available"
+APACHE_CONFIG_DIR="/etc/apache2/sites-available"
+
+# Snapshot/lock.
+SNAPSHOT_DIR="/var/backups/linux-final-ops"
+SNAPSHOT_KEEP=5
+DEPLOY_LOCK_FILE="/run/lock/linux-final-deploy.lock"
+
+# Log có cấu trúc và xoay vòng.
+OPS_LOG_DIR="/var/log/linux-final-ops"
+OPS_LOG_FILE="/var/log/linux-final-ops/ops.log"
+LOG_KEEP_GENERATIONS=7
+LOG_MIN_SIZE_KB=1
+LOG_ROTATE_LOCK_FILE="/run/lock/linux-final-logrotate.lock"
+
+# Email: ALERT_METHOD=auto ưu tiên msmtp rồi đến mail; none tắt email.
+ALERT_METHOD="auto"
+ALERT_EMAIL_FROM="linux-final@srv-main.local"
+ALERT_EMAIL_TO="admin@example.com"
+ALERT_COOLDOWN_SECONDS=300
+ALERT_STATE_DIR="/var/lib/linux-final-ops/alerts"
+
+# Telegram là tùy chọn. Để trống cả hai biến nếu không sử dụng.
+TELEGRAM_BOT_TOKEN=""
+TELEGRAM_CHAT_ID=""
+

@@ -1,0 +1,13 @@
+[Unit]
+Description=Run Linux Final health check every two minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=2min
+AccuracySec=10s
+Persistent=true
+Unit=healthcheck.service
+
+[Install]
+WantedBy=timers.target
+

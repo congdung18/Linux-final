@@ -1,0 +1,12 @@
+[Unit]
+Description=Rotate Linux Final operations log daily
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=5min
+Unit=logrotate-ops.service
+
+[Install]
+WantedBy=timers.target
+
