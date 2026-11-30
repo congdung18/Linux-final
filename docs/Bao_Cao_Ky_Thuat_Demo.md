@@ -1,10 +1,7 @@
 # BÁO CÁO KỸ THUẬT ĐỒ ÁN THỰC HÀNH LINUX (BẢN DEMO TỔNG HỢP)
 
 **Môn học:** Hệ điều hành Linux & Ứng dụng — ĐHQG-HCM, Trường ĐH Khoa học Tự nhiên  
-**Kiến trúc:** Hệ thống Web hợp nhất (Nginx Reverse Proxy + TLS $\rightarrow$ Flask Systemd App $\rightarrow$ MariaDB + Backup/Automation) trên 2 máy ảo Ubuntu 22.04 LTS Server (KVM/QEMU).
-
-> [!NOTE]
-> Đây là **bản thảo báo cáo tổng hợp hoàn chỉnh** được dựng từ mã nguồn, cấu hình và ảnh chụp thực nghiệm của cả **5 thành viên** hiện đã hợp nhất trên nhánh `main`. Trước khi xuất ra `Bao_Cao_Ky_Thuat.pdf`, nhóm chỉ cần điền Họ tên & MSSV của 5 thành viên.
+**Kiến trúc:** Hệ thống Web hợp nhất (Nginx Reverse Proxy + TLS $\rightarrow$ Flask Systemd App $\rightarrow$ MariaDB + Backup/Automation) trên 2 máy ảo Ubuntu 22.04 LTS Server (KVM/QEMU)
 
 ---
 
@@ -37,13 +34,13 @@ flowchart TD
 ```
 
 ### 1.2 Bảng phân công 5 thành viên
-| Thành viên | Vai trò chính | Thành phần phụ trách & Sản phẩm trong repo |
-| :---: | :--- | :--- |
-| **TV 1** | Hạ tầng & Gia cố HĐH | 2 VM KVM, `/etc/fstab`, SSH port `2222`, UFW ([sshd_config](../configs/ssh/sshd_config), [fstab](../configs/storage/fstab), [setup_firewall.sh](../scripts/setup_firewall.sh)). |
-| **TV 2** | CSDL & Sao lưu/Phục hồi | MariaDB `127.0.0.1`, `appuser`, `backup.sh`, `restore.sh`, `backup.timer` ([configs/database/](../configs/database), [backup.sh](../scripts/backup.sh), [restore.sh](../scripts/restore.sh), [docs/tv2/](./tv2)). |
-| **TV 3** | Backend App & Systemd | Ứng dụng Flask (`GET/POST /api/items`, `/health`), `myapp.service`, `app.env` ([configs/backend/](../configs/backend)). |
-| **TV 4** | Web Proxy, TLS & An ninh | Nginx 2 VHosts, OpenSSL TLS tự ký, HTTP 301 $\rightarrow$ HTTPS, Fail2ban, Auditd, Lynis ([configs/nginx/](../configs/nginx), [configs/fail2ban/](../configs/fail2ban), [configs/auditd/](../configs/auditd), [docs/tv4/](./tv4)). |
-| **TV 5** | Tự động hóa & Vận hành | `ops_menu.sh`, `deploy.sh`, `health_check.sh`, `log_rotate.sh`, `ops_common.sh`, chuẩn `shellcheck` ([ops.conf.example](../configs/ops/ops.conf.example), [docs/tv5/](./tv5)). |
+| Thành viên | MSSV | Vai trò chính | Thành phần phụ trách & Sản phẩm trong repo |
+| :---: | :--- | :--- | :--- |
+| **Nguyễn Công Dũng (nhóm trưởng)** | 24120043 | Hạ tầng & Gia cố HĐH, đảm bảo giao tiếp và phối hợp giữa các thành viên | 2 VM KVM, `/etc/fstab`, SSH port `2222`, UFW ([sshd_config](../configs/ssh/sshd_config), [fstab](../configs/storage/fstab), [setup_firewall.sh](../scripts/setup_firewall.sh)) và chịu trách nhiệm sản phẩm thành quả. |
+| **Mai Anh Phúc Minh** | 24120094 | CSDL & Sao lưu/Phục hồi | MariaDB `127.0.0.1`, `appuser`, `backup.sh`, `restore.sh`, `backup.timer` ([configs/database/](../configs/database), [backup.sh](../scripts/backup.sh), [restore.sh](../scripts/restore.sh), [docs/tv2/](./tv2)). |
+| **Phạm Đình Tiểu Long** | 24120087 | Backend App & Systemd | Ứng dụng Flask (`GET/POST /api/items`, `/health`), `myapp.service`, `app.env` ([configs/backend/](../configs/backend)). |
+| **Phạm Võ Đức** | 24120041 | Web Proxy, TLS & An ninh | Nginx 2 VHosts, OpenSSL TLS tự ký, HTTP 301 $\rightarrow$ HTTPS, Fail2ban, Auditd, Lynis ([configs/nginx/](../configs/nginx), [configs/fail2ban/](../configs/fail2ban), [configs/auditd/](../configs/auditd), [docs/tv4/](./tv4)). |
+| **Mai Hoàng Hiệp** | 24122015 | Tự động hóa & Vận hành | `ops_menu.sh`, `deploy.sh`, `health_check.sh`, `log_rotate.sh`, `ops_common.sh`, chuẩn `shellcheck` ([ops.conf.example](../configs/ops/ops.conf.example), [docs/tv5/](./tv5)). |
 
 ---
 
