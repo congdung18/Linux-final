@@ -4,8 +4,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-# shellcheck source=scripts/lib/common.sh
-source "${SCRIPT_DIR}/lib/common.sh"
+# shellcheck source=scripts/lib/ops_common.sh
+source "${SCRIPT_DIR}/lib/ops_common.sh"
 
 LOG_COMPONENT="deploy"
 CONFIG_FILE="${OPS_CONFIG}"

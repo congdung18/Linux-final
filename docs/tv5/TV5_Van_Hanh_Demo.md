@@ -13,7 +13,7 @@ sudo apt install -y shellcheck rsync curl gzip util-linux msmtp-mta bsd-mailx
 sudo install -d -m 750 /opt/linux-final/scripts/lib /etc/linux-final-ops
 sudo install -m 750 scripts/ops_menu.sh scripts/deploy.sh \
   scripts/health_check.sh scripts/log_rotate.sh /opt/linux-final/scripts/
-sudo install -m 640 scripts/lib/common.sh /opt/linux-final/scripts/lib/
+sudo install -m 640 scripts/lib/ops_common.sh /opt/linux-final/scripts/lib/
 sudo install -m 640 configs/ops/ops.conf.example /etc/linux-final-ops/ops.conf
 
 # Sửa email, endpoint, WEB_SERVER và đường dẫn cho đúng VM.
