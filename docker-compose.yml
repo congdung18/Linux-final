@@ -50,7 +50,7 @@ services:
       BACKEND_PORT: 5000
     volumes:
       - ./docker/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
-      - ./configs/nginx/conf.d/proxy-log.conf:/etc/nginx/conf.d/proxy-log.conf:ro
+      - ./configs/nginx/conf.d/proxy-log.conf:/etc/nginx/conf.d/00-proxy-log.conf:ro
     depends_on:
       backend:
         condition: service_healthy
