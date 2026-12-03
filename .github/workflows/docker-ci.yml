@@ -1,0 +1,64 @@
+name: Docker CI
+
+on:
+  push:
+    branches: [feat/docker]
+  pull_request:
+    branches: [feat/docker]
+
+jobs:
+  build-and-smoke-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Lint Dockerfile with Hadolint
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: configs/backend/Dockerfile
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Validate Compose configuration
+        run: |
+          cp .env.example .env
+          docker compose config -q
+
+      - name: Build and start 3-tier stack
+        run: docker compose up -d --build --wait
+
+      - name: Run integration & security smoke tests
+        run: |
+          set -euo pipefail
+
+          echo "1. Healthcheck endpoint"
+          curl -fsS http://localhost/health | grep -q '"healthy"'
+
+          echo "2. Initial seeded DB item via Nginx -> Backend -> MariaDB"
+          curl -fsS http://localhost/api/items | grep -q 'Ban ghi khoi tao mac dinh'
+
+          echo "3. Write + Read round-trip"
+          curl -fsS -X POST http://localhost/api/items \
+            -H "Content-Type: application/json" \
+            -d '{"name":"ci-smoke-test"}' | grep -q '"ci-smoke-test"'
+          curl -fsS http://localhost/api/items | grep -q 'ci-smoke-test'
+
+          echo "4. Verify backend runs with zero Linux capabilities"
+          docker compose exec -T backend grep -qE '^CapEff:\s+0000000000000000$' /proc/1/status
+
+          echo "5. Verify network isolation (nginx cannot reach db:3306)"
+          if docker compose exec -T nginx nc -zv -w 2 db 3306; then
+            echo "ERROR: nginx should not be able to reach db:3306"
+            exit 1
+          fi
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker compose logs --tail=50
+
+      - name: Tear down stack and volumes
+        if: always()
+        run: docker compose down -v
