@@ -1,0 +1,24 @@
+$TTL    300
+@       IN      SOA     ns1.linux-lab.local. admin.linux-lab.local. (
+                        2026120501      ; Serial (YYYYMMDDnn)
+                        3600            ; Refresh (1h)
+                        900             ; Retry (15m)
+                        604800          ; Expire (1w)
+                        60 )            ; Negative Cache TTL (1m)
+
+; Name Servers
+@       IN      NS      ns1.linux-lab.local.
+@       IN      NS      ns2.linux-lab.local.
+
+; A Records
+ns1     IN      A       172.28.0.53
+ns2     IN      A       172.28.0.54
+nginx   IN      A       172.28.0.10
+
+; CNAME Aliases (never put CNAME on zone apex @)
+app     IN      CNAME   nginx.linux-lab.local.
+status  IN      CNAME   nginx.linux-lab.local.
+
+; TXT & SRV Records
+@               IN      TXT     "v=spf1 -all"
+_http._tcp      IN      SRV     10 0 80 app.linux-lab.local.

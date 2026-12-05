@@ -55,6 +55,14 @@ jobs:
             exit 1
           fi
 
+          echo "6. Verify Nginx virtual host routing for status.linux-lab.local"
+          curl -fsS -H "Host: status.linux-lab.local" http://localhost/ | grep -qi "status"
+
+          echo "7. Verify BIND9 Primary & Secondary DNS + PTR + AXFR transfer"
+          dig @127.0.0.1 -p 5353 app.linux-lab.local +short | grep -q "172.28.0.10"
+          dig @127.0.0.1 -p 5354 app.linux-lab.local +short | grep -q "172.28.0.10"
+          dig @127.0.0.1 -p 5353 -x 172.28.0.10 +short | grep -q "nginx.linux-lab.local."
+
       - name: Dump container logs on failure
         if: failure()
         run: docker compose logs --tail=50

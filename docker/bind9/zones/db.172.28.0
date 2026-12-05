@@ -1,0 +1,14 @@
+$TTL    300
+@       IN      SOA     ns1.linux-lab.local. admin.linux-lab.local. (
+                        2026120501      ; Serial
+                        3600            ; Refresh
+                        900             ; Retry
+                        604800          ; Expire
+                        60 )            ; Negative Cache TTL
+
+@       IN      NS      ns1.linux-lab.local.
+@       IN      NS      ns2.linux-lab.local.
+
+10      IN      PTR     nginx.linux-lab.local.
+53      IN      PTR     ns1.linux-lab.local.
+54      IN      PTR     ns2.linux-lab.local.

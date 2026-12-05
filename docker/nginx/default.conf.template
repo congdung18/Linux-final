@@ -3,7 +3,7 @@ server {
     listen 80;
     listen [::]:80;
 
-    server_name _;
+    server_name app.linux-lab.local localhost;
 
     access_log /dev/stdout proxy_log;
     error_log /dev/stderr warn;
@@ -20,5 +20,23 @@ server {
         proxy_connect_timeout 5s;
         proxy_send_timeout 30s;
         proxy_read_timeout 30s;
+    }
+}
+
+server {
+    server_tokens off;
+    listen 80;
+    listen [::]:80;
+
+    server_name status.linux-lab.local;
+
+    root /var/www/status;
+    index index.html;
+
+    access_log /dev/stdout proxy_log;
+    error_log /dev/stderr warn;
+
+    location / {
+        try_files $uri $uri/ =404;
     }
 }
