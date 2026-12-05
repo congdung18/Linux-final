@@ -1,0 +1,6 @@
+db_host: "127.0.0.1"
+db_name: "appdb"
+db_user: "appuser"
+db_pass: "change_me_in_ansible_vault"
+app_port: 5000
+app_dir: "/opt/myapp"

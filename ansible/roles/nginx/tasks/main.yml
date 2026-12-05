@@ -1,0 +1,48 @@
+---
+- name: Install Nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+
+- name: Ensure /etc/nginx/ssl and /var/www/status exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /etc/nginx/ssl
+    - /var/www/status
+
+- name: Deploy proxy-log.conf, TLS snippet, and status page
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "0644"
+  loop:
+    - src: "{{ playbook_dir }}/../../configs/nginx/conf.d/proxy-log.conf"
+      dest: /etc/nginx/conf.d/proxy-log.conf
+    - src: "{{ playbook_dir }}/../../configs/nginx/snippets/linux-lab-tls.conf"
+      dest: /etc/nginx/snippets/linux-lab-tls.conf
+    - src: "{{ playbook_dir }}/../../configs/nginx/html/status/index.html"
+      dest: /var/www/status/index.html
+  notify: Validate and reload nginx
+
+- name: Check if TLS certificate already exists
+  ansible.builtin.stat:
+    path: /etc/nginx/ssl/linux-lab.crt
+  register: tls_cert
+
+- name: Generate self-signed TLS cert only if missing (idempotent)
+  ansible.builtin.command: >
+    openssl req -x509 -nodes -days 365 -newkey rsa:2048
+    -keyout /etc/nginx/ssl/linux-lab.key
+    -out /etc/nginx/ssl/linux-lab.crt
+    -subj "/CN=app.linux-lab.local"
+  when: not tls_cert.stat.exists
+  notify: Validate and reload nginx
+
+- name: Ensure Nginx is enabled and running
+  ansible.builtin.service:
+    name: nginx
+    enabled: true
+    state: started

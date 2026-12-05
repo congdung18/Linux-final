@@ -1,0 +1,65 @@
+---
+- name: Install Python3 venv and pip
+  ansible.builtin.apt:
+    name:
+      - python3-venv
+      - python3-pip
+    state: present
+
+- name: Ensure /opt/myapp and /etc/myapp directories exist
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: "{{ app_dir }}", owner: "ubuntu", mode: "0755" }
+    - { path: "/etc/myapp", owner: "root", mode: "0750" }
+    - { path: "/etc/systemd/system/myapp.service.d", owner: "root", mode: "0755" }
+
+- name: Copy Flask app.py and requirements.txt
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../configs/backend/{{ item }}"
+    dest: "{{ app_dir }}/{{ item }}"
+    owner: ubuntu
+    mode: "0644"
+  loop:
+    - app.py
+    - requirements.txt
+  notify: Restart myapp
+
+- name: Install Python dependencies
+  ansible.builtin.pip:
+    requirements: "{{ app_dir }}/requirements.txt"
+    executable: pip3
+
+- name: Render /etc/myapp/app.env from Jinja2 template
+  ansible.builtin.template:
+    src: app.env.j2
+    dest: /etc/myapp/app.env
+    owner: root
+    group: ubuntu
+    mode: "0640"
+  no_log: true
+  notify: Restart myapp
+
+- name: Deploy myapp.service and 50-security.conf drop-in
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "0644"
+  loop:
+    - src: "{{ playbook_dir }}/../../configs/backend/myapp.service"
+      dest: /etc/systemd/system/myapp.service
+    - src: "{{ playbook_dir }}/../../configs/systemd/myapp.service.d/50-security.conf"
+      dest: /etc/systemd/system/myapp.service.d/50-security.conf
+  notify:
+    - Reload systemd
+    - Restart myapp
+
+- name: Ensure myapp service is enabled and running
+  ansible.builtin.systemd:
+    name: myapp
+    enabled: true
+    state: started
+    daemon_reload: true
