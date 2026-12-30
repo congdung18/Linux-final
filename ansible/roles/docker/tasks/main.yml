@@ -1,0 +1,164 @@
+---
+# --- 1. Swapfile (prevents OOM on 1 GiB Azure B1s / B2ats_v2 VMs) ---
+- name: Create swapfile if missing
+  ansible.builtin.command:
+    cmd: "fallocate -l {{ docker_swap_size_mb }}M {{ docker_swap_file_path }}"
+    creates: "{{ docker_swap_file_path }}"
+  register: docker_swapfile_created
+  when: docker_swap_enabled | bool
+
+- name: Restrict swapfile permissions to root only
+  ansible.builtin.file:
+    path: "{{ docker_swap_file_path }}"
+    owner: root
+    group: root
+    mode: "0600"
+  when: docker_swap_enabled | bool
+
+- name: Format newly created swapfile
+  ansible.builtin.command:
+    cmd: "mkswap {{ docker_swap_file_path }}"
+  when:
+    - docker_swap_enabled | bool
+    - docker_swapfile_created is changed
+  changed_when: true
+
+- name: Persist swapfile in /etc/fstab
+  ansible.posix.mount:
+    path: none
+    src: "{{ docker_swap_file_path }}"
+    fstype: swap
+    opts: sw
+    state: present
+  when: docker_swap_enabled | bool
+
+- name: Check currently active swap devices
+  ansible.builtin.command:
+    cmd: swapon --show=NAME --noheadings
+  register: docker_active_swap
+  changed_when: false
+  when: docker_swap_enabled | bool
+
+- name: Enable swapfile if not already active
+  ansible.builtin.command:
+    cmd: "swapon {{ docker_swap_file_path }}"
+  when:
+    - docker_swap_enabled | bool
+    - docker_swap_file_path not in docker_active_swap.stdout_lines
+  changed_when: true
+
+- name: Tune vm.swappiness for server workload
+  ansible.posix.sysctl:
+    name: vm.swappiness
+    value: "{{ docker_swap_swappiness | string }}"
+    sysctl_file: /etc/sysctl.d/99-swap.conf
+    state: present
+    reload: true
+  when: docker_swap_enabled | bool
+
+# --- 2. Docker Engine & Compose v2 ---
+- name: Install prerequisites for Docker apt repository
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+      - git
+      - python3-debian
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Add official Docker apt repository (deb822 format)
+  ansible.builtin.deb822_repository:
+    name: docker
+    types:
+      - deb
+    uris: https://download.docker.com/linux/ubuntu
+    suites:
+      - "{{ ansible_facts['distribution_release'] }}"
+    components:
+      - stable
+    architectures:
+      - "{{ 'arm64' if ansible_facts['architecture'] == 'aarch64' else 'amd64' }}"
+    signed_by: https://download.docker.com/linux/ubuntu/gpg
+    state: present
+
+- name: Install Docker Engine and Compose v2 plugin
+  ansible.builtin.apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-compose-plugin
+    state: present
+    update_cache: true
+
+- name: Ensure Docker daemon is enabled and running
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Add deploy user to docker group
+  ansible.builtin.user:
+    name: "{{ docker_deploy_user }}"
+    groups: docker
+    append: true
+
+# --- 3. Application Checkout, Secrets & Compose Stack ---
+- name: Ensure application deploy directory exists
+  ansible.builtin.file:
+    path: "{{ docker_app_deploy_dir }}"
+    state: directory
+    owner: "{{ docker_deploy_user }}"
+    group: "{{ docker_deploy_user }}"
+    mode: "0755"
+
+- name: Checkout project repository
+  ansible.builtin.git:
+    repo: "{{ docker_app_repo_url }}"
+    dest: "{{ docker_app_deploy_dir }}"
+    version: "{{ docker_app_repo_branch }}"
+    update: true
+  become: true
+  become_user: "{{ docker_deploy_user }}"
+
+- name: Render production .env file
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ docker_app_deploy_dir }}/.env"
+    owner: "{{ docker_deploy_user }}"
+    group: "{{ docker_deploy_user }}"
+    mode: "0600"
+  no_log: true
+
+- name: Build and start Docker Compose stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ docker_app_deploy_dir }}"
+    build: policy
+    profiles: "{{ docker_compose_profiles }}"
+    state: present
+  when: docker_deploy_compose_stack | bool
+
+# --- 4. Automated DB Backup Systemd Timer ---
+- name: Deploy MariaDB Docker backup systemd service and timer
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - linux-final-backup.service
+    - linux-final-backup.timer
+  notify: Reload systemd
+  when: docker_enable_backup_timer | bool
+
+- name: Enable and start MariaDB Docker backup timer
+  ansible.builtin.systemd:
+    name: linux-final-backup.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: docker_enable_backup_timer | bool

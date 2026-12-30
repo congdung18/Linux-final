@@ -29,3 +29,19 @@ lynis-report.dat
 
 # Local Docker DB backups
 backups/
+
+# Local Azure inventory & vault pass files
+ansible/inventory/azure.ini
+ansible/inventory/group_vars/azure_prod_vault.yml
+.vault_pass
+.ansible/
+
+# Terraform
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/terraform.tfvars
+terraform/*.auto.tfvars
+terraform/crash.log
+terraform/override.tf
+terraform/override.tf.json

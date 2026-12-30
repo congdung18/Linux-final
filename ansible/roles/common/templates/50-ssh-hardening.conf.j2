@@ -1,0 +1,20 @@
+# Managed by Ansible (roles/common) — SSH security hardening
+
+PermitRootLogin {{ common_ssh_permit_root_login }}
+PasswordAuthentication {{ 'yes' if common_ssh_allow_password_auth else 'no' }}
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+
+AllowTcpForwarding no
+AllowAgentForwarding no
+Compression no
+
+ClientAliveInterval 300
+ClientAliveCountMax 2
+TCPKeepAlive no
+
+LogLevel VERBOSE
+MaxSessions 2
+{% if common_allowed_ssh_users | length > 0 %}
+AllowUsers {{ common_allowed_ssh_users | join(' ') }}
+{% endif %}

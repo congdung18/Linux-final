@@ -1,0 +1,27 @@
+---
+# Azure VM overrides (keeps port 22 protected by Azure NSG + key-only auth)
+common_ssh_port: 22
+common_ssh_allow_password_auth: false
+common_ssh_permit_root_login: "no"
+common_allowed_ssh_users:
+  - azureuser
+
+common_ufw_allowed_ports:
+  - { port: "22", proto: "tcp" }
+  - { port: "80", proto: "tcp" }
+  - { port: "443", proto: "tcp" }
+
+# 2 GiB swapfile for 1 GiB RAM Azure free-tier VMs (B1s / B2ats_v2)
+docker_swap_enabled: true
+docker_swap_size_mb: 2048
+docker_swap_swappiness: 10
+
+# Docker Compose deployment (keep BIND9 lab DNS profile off in cloud prod)
+docker_deploy_user: "azureuser"
+docker_app_repo_branch: "v2/azure-prod"
+docker_app_deploy_dir: "/opt/linux-final"
+docker_deploy_compose_stack: true
+docker_compose_profiles: []
+
+docker_enable_backup_timer: true
+docker_backup_schedule: "*-*-* 02:00:00"

@@ -1,0 +1,10 @@
+[Unit]
+Description=Linux Final Docker MariaDB Backup
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory={{ docker_app_deploy_dir }}
+ExecStart={{ docker_app_deploy_dir }}/docker/scripts/backup.sh

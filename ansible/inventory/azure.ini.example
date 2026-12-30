@@ -1,0 +1,6 @@
+# Copy to inventory/azure.ini (gitignored) or auto-generate from Terraform outputs.
+[azure_prod]
+azure-vm ansible_host=YOUR_AZURE_VM_PUBLIC_IP ansible_port=22 ansible_user=azureuser ansible_ssh_private_key_file=~/.ssh/id_ed25519
+
+[azure_prod:vars]
+ansible_python_interpreter=/usr/bin/python3

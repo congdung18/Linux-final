@@ -1,0 +1,26 @@
+---
+# Swap configuration (recommended for 1 GiB Azure B1s / B2ats_v2 VMs)
+docker_swap_enabled: true
+docker_swap_file_path: "/swapfile"
+docker_swap_size_mb: 2048
+docker_swap_swappiness: 10
+
+# Application deployment settings
+docker_deploy_user: "{{ ansible_user | default('azureuser') }}"
+docker_app_repo_url: "https://github.com/congdung18/Linux-final.git"
+docker_app_repo_branch: "v2/azure-prod"
+docker_app_deploy_dir: "/opt/linux-final"
+
+# Toggle Docker Compose deployment (set false to bootstrap Docker host only)
+docker_deploy_compose_stack: true
+docker_compose_profiles: []
+
+# Database secrets (override via Ansible Vault in production)
+docker_db_name: "appdb"
+docker_db_user: "appuser"
+docker_db_pass: "change_me_in_ansible_vault"
+docker_db_root_pass: "change_me_root_in_ansible_vault"
+
+# Automated database backup timer
+docker_enable_backup_timer: true
+docker_backup_schedule: "*-*-* 02:00:00"

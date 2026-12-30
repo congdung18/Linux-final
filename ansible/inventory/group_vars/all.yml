@@ -1,7 +1,9 @@
-ssh_port: 2222
-allowed_ssh_users:
+---
+# Legacy KVM lab defaults (overridden by group_vars/azure_prod.yml on Azure)
+common_ssh_port: 2222
+common_allowed_ssh_users:
   - ubuntu
-ufw_allowed_ports:
+common_ufw_allowed_ports:
   - { port: "2222", proto: "tcp" }
   - { port: "80", proto: "tcp" }
   - { port: "443", proto: "tcp" }

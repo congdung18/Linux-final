@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Linux Final Docker MariaDB Backup daily
+
+[Timer]
+OnCalendar={{ docker_backup_schedule }}
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

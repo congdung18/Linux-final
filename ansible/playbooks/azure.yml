@@ -1,0 +1,9 @@
+---
+- name: Bootstrap and harden Azure production VM
+  hosts: azure_prod
+  become: true
+  roles:
+    - role: common
+      tags: [common, security]
+    - role: docker
+      tags: [docker, swap, deploy, backup]

@@ -1,0 +1,11 @@
+---
+# Create your encrypted vault file with:
+#   cd ansible && ansible-vault create inventory/group_vars/azure_prod_vault.yml
+# Pass it at runtime with:
+#   ansible-playbook -i inventory/azure.ini playbooks/azure.yml \
+#     -e @inventory/group_vars/azure_prod_vault.yml --ask-vault-pass
+
+docker_db_name: "appdb"
+docker_db_user: "appuser"
+docker_db_pass: "REPLACE_WITH_STRONG_APP_DB_PASSWORD"
+docker_db_root_pass: "REPLACE_WITH_STRONG_ROOT_DB_PASSWORD"

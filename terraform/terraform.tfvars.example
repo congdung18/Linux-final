@@ -1,0 +1,15 @@
+# Copy to terraform.tfvars (gitignored) and fill in your values.
+#
+# Get your Azure Subscription ID:
+#   az account show --query id -o tsv
+# Get your current public IP for SSH lock-down:
+#   curl -s https://ifconfig.me
+
+subscription_id      = "00000000-0000-0000-0000-000000000000"
+location             = "southeastasia"
+vm_size              = "Standard_B2ats_v2"
+admin_username       = "azureuser"
+ssh_public_key_path  = "~/.ssh/id_ed25519.pub"
+ssh_private_key_path = "~/.ssh/id_ed25519"
+allowed_ssh_cidr     = "203.0.113.10/32"
+dns_label            = "linux-final-demo-unique"
