@@ -1,4 +1,4 @@
-terraform {
+tgerraform {
   required_version = ">= 1.6.0"
 
   required_providers {
@@ -15,5 +15,10 @@ terraform {
 
 provider "azurerm" {
   features {}
-  subscription_id = var.subscription_id
+  subscription_id                 = var.subscription_id
+  resource_provider_registrations = "none"
+  resource_providers_to_register = [
+    "Microsoft.Compute",
+    "Microsoft.Network",
+  ]
 }

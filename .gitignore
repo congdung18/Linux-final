@@ -40,6 +40,8 @@ ansible/inventory/group_vars/azure_prod_vault.yml
 terraform/.terraform/
 terraform/*.tfstate
 terraform/*.tfstate.*
+terraform/tfplan
+terraform/*.tfplan
 terraform/terraform.tfvars
 terraform/*.auto.tfvars
 terraform/crash.log

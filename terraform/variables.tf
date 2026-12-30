@@ -47,12 +47,12 @@ variable "ssh_private_key_path" {
 }
 
 variable "allowed_ssh_cidr" {
-  description = "CIDR block allowed to SSH (port 22) into the VM — restrict to your public IP, e.g., 203.0.113.10/32."
+  description = "IPv4 CIDR block allowed to SSH (port 22) into the VM — restrict to your public IPv4, e.g., 203.0.113.10/32."
   type        = string
 
   validation {
-    condition     = can(cidrhost(var.allowed_ssh_cidr, 0))
-    error_message = "allowed_ssh_cidr must be a valid CIDR block (e.g., 203.0.113.10/32)."
+    condition     = can(cidrhost(var.allowed_ssh_cidr, 0)) && !can(regex(":", var.allowed_ssh_cidr))
+    error_message = "allowed_ssh_cidr must be a valid IPv4 CIDR block (use `curl -s -4 https://ifconfig.me` + `/32`)."
   }
 }
 

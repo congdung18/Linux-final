@@ -2,8 +2,8 @@
 #
 # Get your Azure Subscription ID:
 #   az account show --query id -o tsv
-# Get your current public IP for SSH lock-down:
-#   curl -s https://ifconfig.me
+# Get your current public IPv4 for SSH lock-down (pass -4 for IPv4!):
+#   curl -s -4 https://ifconfig.me
 
 subscription_id      = "00000000-0000-0000-0000-000000000000"
 location             = "southeastasia"
